@@ -38,3 +38,4 @@ Read from the installed engine source unless marked "tested".
 - A tagged console variable change can be undone: `Set(value, priority, tag)`, then `UnsetAllConsoleVariablesWithTag(tag)`.
 - Assets that are named only in a settings file are not followed by the cooker. `DirectoriesToAlwaysCook` in `DefaultGame.ini` includes the tier assets.
 - Windows performance counters (`GPU Process Memory`) give the graphics memory of one process, and include shared memory on integrated graphics.
+- A packaged game can start without becoming the active window. It is visible and receives the mouse wheel, but no keys, and Slate's `IsActive()` still says true. Use `FPlatformApplicationMisc::IsThisApplicationForeground()` instead. `Tools/TestInput.ps1` checks the camera with real keys and mouse.

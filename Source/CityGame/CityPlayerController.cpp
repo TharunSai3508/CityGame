@@ -1,13 +1,18 @@
 #include "CityPlayerController.h"
 
 #include "CityCameraPawn.h"
+#include "Engine/GameViewportClient.h"
 #include "Engine/LocalPlayer.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "Framework/Application/SlateApplication.h"
+#include "HAL/PlatformApplicationMisc.h"
 #include "InputAction.h"
 #include "InputMappingContext.h"
 #include "InputModifiers.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
+#include "Widgets/SWindow.h"
 
 namespace
 {
@@ -80,10 +85,22 @@ void ACityPlayerController::SetupInputComponent()
 void ACityPlayerController::BeginPlay()
 {
 	Super::BeginPlay();
+	bLogInput = FParse::Param(FCommandLine::Get(), TEXT("CityInputLog"));
 
 	FInputModeGameAndUI Mode;
 	Mode.SetHideCursorDuringCapture(false);
 	SetInputMode(Mode);
+
+	// A slow start can leave another window active. The game would then show, and zoom, but ignore the keyboard.
+	if (GetWorld()->WorldType == EWorldType::Game && !FPlatformApplicationMisc::IsThisApplicationForeground())
+	{
+		const UGameViewportClient* Viewport = GetWorld()->GetGameViewport();
+		if (const TSharedPtr<SWindow> Window = Viewport ? Viewport->GetWindow() : nullptr)
+		{
+			Window->HACK_ForceToFront();
+		}
+	}
+	FSlateApplication::Get().SetAllUserFocusToGameViewport();
 
 	if (UEnhancedInputLocalPlayerSubsystem* Input = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer()))
 	{
@@ -95,6 +112,10 @@ void ACityPlayerController::PlayerTick(float DeltaSeconds)
 {
 	Super::PlayerTick(DeltaSeconds);
 	MoveCamera(GetEdgeDirection());
+	if (bLogInput)
+	{
+		LogInputState();
+	}
 }
 
 void ACityPlayerController::OnMove(const FInputActionValue& Value)
@@ -144,7 +165,7 @@ void ACityPlayerController::OnZoom(const FInputActionValue& Value)
 FVector2D ACityPlayerController::GetEdgeDirection() const
 {
 	// Only while the game window is in front, so the camera does not drift when the player switches away.
-	if (!FSlateApplication::IsInitialized() || !FSlateApplication::Get().IsActive() || IsInputKeyDown(EKeys::MiddleMouseButton))
+	if (!FPlatformApplicationMisc::IsThisApplicationForeground() || IsInputKeyDown(EKeys::MiddleMouseButton))
 	{
 		return FVector2D::ZeroVector;
 	}
@@ -174,4 +195,28 @@ FVector ACityPlayerController::GetGroundPointUnderPointer() const
 		return Origin + Direction * ((CityCamera->Target.Focus.Z - Origin.Z) / Direction.Z);
 	}
 	return CityCamera->Target.Focus;
+}
+
+void ACityPlayerController::LogInputState()
+{
+	const ACityCameraPawn* CityCamera = GetPawn<ACityCameraPawn>();
+	const double Now = FPlatformTime::Seconds();
+	if (!CityCamera || Now < NextLogTime)
+	{
+		return;
+	}
+	NextLogTime = Now + 0.2;
+
+	double X = -1.0;
+	double Y = -1.0;
+	int32 Width = 0;
+	int32 Height = 0;
+	GetMousePosition(X, Y);
+	GetViewportSize(Width, Height);
+	const TSharedPtr<SWidget> Focus = FSlateApplication::Get().GetKeyboardFocusedWidget();
+	const FCityCameraState& State = CityCamera->Target;
+	UE_LOG(LogTemp, Display, TEXT("CITYINPUT x=%.0f y=%.0f yaw=%.2f pitch=%.2f distance=%.0f active=%d focus=%s mouse=%.0f,%.0f view=%dx%d D=%d Middle=%d"),
+		State.Focus.X, State.Focus.Y, State.Yaw, State.Pitch, State.Distance, FPlatformApplicationMisc::IsThisApplicationForeground() ? 1 : 0,
+		Focus ? *Focus->GetTypeAsString() : TEXT("none"), X, Y, Width, Height,
+		IsInputKeyDown(EKeys::D) ? 1 : 0, IsInputKeyDown(EKeys::MiddleMouseButton) ? 1 : 0);
 }

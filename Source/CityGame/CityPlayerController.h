@@ -37,6 +37,11 @@ private:
 	FVector2D GetEdgeDirection() const;
 	FVector GetGroundPointUnderPointer() const;
 
+	/** With -CityInputLog, writes the camera and input state to the log five times a second. Used by Tools/TestInput.ps1. */
+	void LogInputState();
+	bool bLogInput = false;
+	double NextLogTime = 0.0;
+
 	UPROPERTY(Transient)
 	TObjectPtr<UInputMappingContext> CameraContext;
 	UPROPERTY(Transient)
