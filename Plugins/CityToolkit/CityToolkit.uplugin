@@ -1,0 +1,18 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "0.1.0",
+	"FriendlyName": "City Toolkit",
+	"Description": "Runtime systems and editor tools for the city builder.",
+	"Category": "City",
+	"CanContainContent": true,
+	"Installed": false,
+	"Modules": [
+		{ "Name": "CityCore", "Type": "Runtime", "LoadingPhase": "PreDefault" },
+		{ "Name": "CityWorld", "Type": "Runtime", "LoadingPhase": "Default" },
+		{ "Name": "CityRoads", "Type": "Runtime", "LoadingPhase": "Default" },
+		{ "Name": "CityZones", "Type": "Runtime", "LoadingPhase": "Default" },
+		{ "Name": "CitySim", "Type": "Runtime", "LoadingPhase": "Default" },
+		{ "Name": "CityToolkitEditor", "Type": "Editor", "LoadingPhase": "Default" }
+	]
+}

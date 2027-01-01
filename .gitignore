@@ -1,0 +1,20 @@
+# Unreal generated
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+Plugins/*/Binaries/
+Plugins/*/Intermediate/
+*.sln
+*.slnx
+.vs/
+.vscode/
+.idea/
+
+Packaged/
+
+# Cook logs
+Build/Windows/FileOpenOrder/
+
+# Engine defaults, recreated by the engine
+Build/Android/
