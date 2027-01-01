@@ -21,6 +21,7 @@ namespace
 	/** Screen heights per second, roughly, at any zoom. */
 	constexpr double MoveSpeed = 0.9;
 	constexpr double RotateDegreesPerSecond = 90.0;
+	constexpr double TiltDegreesPerSecond = 50.0;
 	constexpr double DragDegreesPerCount = 2.0;
 	constexpr double ZoomStep = 0.82;
 }
@@ -40,6 +41,7 @@ void ACityPlayerController::CreateInput()
 	};
 	MoveAction = MakeAction(TEXT("IA_CameraMove"), EInputActionValueType::Axis2D);
 	RotateAction = MakeAction(TEXT("IA_CameraRotate"), EInputActionValueType::Axis1D);
+	TiltAction = MakeAction(TEXT("IA_CameraTilt"), EInputActionValueType::Axis1D);
 	DragAction = MakeAction(TEXT("IA_CameraDrag"), EInputActionValueType::Axis2D);
 	ZoomAction = MakeAction(TEXT("IA_CameraZoom"), EInputActionValueType::Axis1D);
 
@@ -66,6 +68,8 @@ void ACityPlayerController::CreateInput()
 	MapAxis(MoveAction, EKeys::Left, false, true);
 	MapAxis(RotateAction, EKeys::E, false, false);
 	MapAxis(RotateAction, EKeys::Q, false, true);
+	MapAxis(TiltAction, EKeys::F, false, false);
+	MapAxis(TiltAction, EKeys::R, false, true);
 	CameraContext->MapKey(DragAction, EKeys::Mouse2D);
 	CameraContext->MapKey(ZoomAction, EKeys::MouseWheelAxis);
 }
@@ -78,6 +82,7 @@ void ACityPlayerController::SetupInputComponent()
 	UEnhancedInputComponent* Input = CastChecked<UEnhancedInputComponent>(InputComponent);
 	Input->BindAction(MoveAction, ETriggerEvent::Triggered, this, &ThisClass::OnMove);
 	Input->BindAction(RotateAction, ETriggerEvent::Triggered, this, &ThisClass::OnRotate);
+	Input->BindAction(TiltAction, ETriggerEvent::Triggered, this, &ThisClass::OnTilt);
 	Input->BindAction(DragAction, ETriggerEvent::Triggered, this, &ThisClass::OnDrag);
 	Input->BindAction(ZoomAction, ETriggerEvent::Triggered, this, &ThisClass::OnZoom);
 }
@@ -143,10 +148,24 @@ void ACityPlayerController::OnRotate(const FInputActionValue& Value)
 	}
 }
 
+void ACityPlayerController::OnTilt(const FInputActionValue& Value)
+{
+	if (ACityCameraPawn* CityCamera = GetPawn<ACityCameraPawn>(); CityCamera && bCameraInputEnabled)
+	{
+		CityCamera->Target.Pitch += Value.Get<float>() * TiltDegreesPerSecond * GetWorld()->GetDeltaSeconds();
+	}
+}
+
+bool ACityPlayerController::IsDraggingCamera() const
+{
+	const bool bAlt = IsInputKeyDown(EKeys::LeftAlt) || IsInputKeyDown(EKeys::RightAlt);
+	return IsInputKeyDown(EKeys::MiddleMouseButton) || (bAlt && IsInputKeyDown(EKeys::LeftMouseButton));
+}
+
 void ACityPlayerController::OnDrag(const FInputActionValue& Value)
 {
 	ACityCameraPawn* CityCamera = GetPawn<ACityCameraPawn>();
-	if (CityCamera && bCameraInputEnabled && IsInputKeyDown(EKeys::MiddleMouseButton))
+	if (CityCamera && bCameraInputEnabled && IsDraggingCamera())
 	{
 		const FVector2D Delta = Value.Get<FVector2D>() * DragDegreesPerCount;
 		CityCamera->Target.Yaw += Delta.X;
@@ -165,7 +184,7 @@ void ACityPlayerController::OnZoom(const FInputActionValue& Value)
 FVector2D ACityPlayerController::GetEdgeDirection() const
 {
 	// Only while the game window is in front, so the camera does not drift when the player switches away.
-	if (!FPlatformApplicationMisc::IsThisApplicationForeground() || IsInputKeyDown(EKeys::MiddleMouseButton))
+	if (!FPlatformApplicationMisc::IsThisApplicationForeground() || IsDraggingCamera())
 	{
 		return FVector2D::ZeroVector;
 	}

@@ -22,7 +22,7 @@ void ACityHud::DrawHUD()
 		DrawRect(FLinearColor(0.f, 0.f, 0.f, 0.55f), X - 10.f, Y - 6.f, Width + 20.f, Height + 12.f);
 		DrawText(Text, Colour, X, Y, Font, Scale);
 	};
-	DrawLine(TEXT("Move: WASD or arrows   Rotate: Q and E   Rotate and tilt: hold middle mouse and drag   Zoom: wheel   Faster: Shift   Quit: Alt+F4"),
+	DrawLine(TEXT("Move: WASD or arrows   Rotate: Q and E   Tilt: R and F   Rotate and tilt: drag with middle mouse, or Alt and left mouse   Zoom: wheel   Faster: Shift   Quit: Alt+F4"),
 		Canvas->ClipY - 44.f, 1.f, FLinearColor::White, false);
 	if (!FPlatformApplicationMisc::IsThisApplicationForeground())
 	{

@@ -54,6 +54,11 @@ function Send-Key([byte]$vk, [int]$ms) {
     [CityWin]::keybd_event($vk, $scan, $extended, $zero)
     try { Start-Sleep -Milliseconds $ms } finally { [CityWin]::keybd_event($vk, $scan, 2 -bor $extended, $zero) }
 }
+function Send-Drag([uint32]$down, [uint32]$up) {
+    Assert-InFront
+    [CityWin]::mouse_event($down, 0, 0, 0, $zero)
+    try { for ($i = 0; $i -lt 20; $i++) { [CityWin]::mouse_event(1, 8, 4, 0, $zero); Start-Sleep -Milliseconds 16 } } finally { [CityWin]::mouse_event($up, 0, 0, 0, $zero) }
+}
 $script:failed = 0
 function Test-Action([string]$name, [scriptblock]$act, [scriptblock]$check) {
     Move-To ($width / 2) ($height / 2)
@@ -90,10 +95,14 @@ try {
     }
     foreach ($key in @(('W', 0x57), ('A', 0x41), ('S', 0x53), ('D', 0x44), ('left arrow', 0x25), ('up arrow', 0x26))) { $vk = $key[1]; Test-Action "$($key[0]) moves" { Send-Key $vk 350 }.GetNewClosure() $moved }
     foreach ($key in @(('Q', 0x51), ('E', 0x45))) { $vk = $key[1]; Test-Action "$($key[0]) rotates" { Send-Key $vk 350 }.GetNewClosure() $turned }
-    Test-Action 'middle drag rotates and tilts' {
-        [CityWin]::mouse_event(0x20, 0, 0, 0, $zero)
-        try { for ($i = 0; $i -lt 20; $i++) { [CityWin]::mouse_event(1, 8, 4, 0, $zero); Start-Sleep -Milliseconds 16 } } finally { [CityWin]::mouse_event(0x40, 0, 0, 0, $zero) }
-    } { param($a, $b) [math]::Abs($a.Yaw - $b.Yaw) -gt 3 -and [math]::Abs($a.Pitch - $b.Pitch) -gt 1 }
+    foreach ($key in @(('R', 0x52), ('F', 0x46))) { $vk = $key[1]; Test-Action "$($key[0]) tilts" { Send-Key $vk 350 }.GetNewClosure() { param($a, $b) [math]::Abs($a.Pitch - $b.Pitch) -gt 3 } }
+    $dragged = { param($a, $b) [math]::Abs($a.Yaw - $b.Yaw) -gt 3 -and [math]::Abs($a.Pitch - $b.Pitch) -gt 1 }
+    Test-Action 'middle drag rotates and tilts' { Send-Drag 0x20 0x40 } $dragged
+    Test-Action 'Alt and left drag rotates and tilts' {
+        [CityWin]::keybd_event(0x12, 0x38, 0, $zero)
+        try { Send-Drag 2 4 } finally { [CityWin]::keybd_event(0x12, 0x38, 2, $zero) }
+    } $dragged
+    Test-Action 'left drag without Alt does nothing' { Send-Drag 2 4 } { param($a, $b) $a.Yaw -eq $b.Yaw -and $a.Pitch -eq $b.Pitch }
     Test-Action 'left screen edge moves' { Move-To 2 ($height / 2); Start-Sleep -Milliseconds 400 } $moved
     Test-Action 'right screen edge moves' { Move-To ($width - 3) ($height / 2); Start-Sleep -Milliseconds 400 } $moved
 } finally {

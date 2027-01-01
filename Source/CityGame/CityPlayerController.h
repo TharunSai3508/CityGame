@@ -9,8 +9,9 @@ class UInputMappingContext;
 struct FInputActionValue;
 
 /**
- * Camera input. Move: WASD, arrow keys or the screen edge. Rotate and tilt: middle mouse drag, Q and E.
- * Zoom: mouse wheel, towards the pointer. Shift moves faster. Left and right mouse buttons stay free for tools.
+ * Camera input. Move: WASD, arrow keys or the screen edge. Rotate: Q and E. Tilt: R and F.
+ * Rotate and tilt: drag with the middle button, or with Alt and the left button for touchpads.
+ * Zoom: mouse wheel, towards the pointer. Shift moves faster. Without Alt, the left and right buttons stay free for tools.
  */
 UCLASS()
 class CITYGAME_API ACityPlayerController : public APlayerController
@@ -31,9 +32,11 @@ private:
 	void CreateInput();
 	void OnMove(const FInputActionValue& Value);
 	void OnRotate(const FInputActionValue& Value);
+	void OnTilt(const FInputActionValue& Value);
 	void OnDrag(const FInputActionValue& Value);
 	void OnZoom(const FInputActionValue& Value);
 	void MoveCamera(const FVector2D& Direction);
+	bool IsDraggingCamera() const;
 	FVector2D GetEdgeDirection() const;
 	FVector GetGroundPointUnderPointer() const;
 
@@ -48,6 +51,8 @@ private:
 	TObjectPtr<UInputAction> MoveAction;
 	UPROPERTY(Transient)
 	TObjectPtr<UInputAction> RotateAction;
+	UPROPERTY(Transient)
+	TObjectPtr<UInputAction> TiltAction;
 	UPROPERTY(Transient)
 	TObjectPtr<UInputAction> DragAction;
 	UPROPERTY(Transient)

@@ -29,7 +29,7 @@ This repository uses the owner's personal identity and GitHub account (TharunSai
 Neutral, so the public title can change freely. The `.uproject` was renamed on 2027-01-01. Android package: `com.tharunsai.citygame`. The Android file server plugin is disabled in the `.uproject`, because the editor otherwise writes a new security token into `DefaultEngine.ini`, which is public.
 
 ## D6. Camera controls: agreed with the owner, 2027-01-01
-Move with WASD, arrow keys or the screen edge. Rotate and tilt with middle mouse drag, or Q and E. Zoom towards the pointer with the wheel. Shift moves faster. Left and right mouse buttons stay free for tools.
+Move with WASD, arrow keys or the screen edge. Rotate with Q and E, tilt with R and F. Rotate and tilt by dragging with the middle button, or with Alt and the left button (for touchpads). Zoom towards the pointer with the wheel. Shift moves faster. Without Alt, the left and right buttons stay free for tools.
 
 ## D7. Stage 1 benchmark uses a stand-in city
 The 50,000-citizen city of the spec needs stages 4 to 8. Until then the benchmark flies over plain boxes with the tier's vehicle and pedestrian counts, and the result file says `stand-in`. Tier 1 beat its target by over 40%, but Tier 2 needs Shader Model 6, which this graphics chip does not support, so the tier stays at 1. The spare time is for real buildings, roads and lights. The GPU time it reports equals the whole frame time on DX11, so do not read it as a separate measurement.
