@@ -34,6 +34,10 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Rendering", meta = (ClampMin = "15"))
 	int32 TargetFps = 30;
 
+	/** Device profile to use, for texture size limits. See Config/DefaultDeviceProfiles.ini. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Rendering")
+	FString DeviceProfile;
+
 	/** Console variables set while this tier is active, and removed when it is not. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Rendering")
 	TMap<FString, FString> ConsoleVariables;

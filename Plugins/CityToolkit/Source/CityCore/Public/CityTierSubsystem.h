@@ -29,6 +29,7 @@ public:
 	FOnCityTierChanged OnTierChanged;
 
 private:
+	void ApplyDeviceProfile(const UCityTierAsset& Tier) const;
 	void ApplyConsoleVariables(const UCityTierAsset& Tier) const;
 	static void RemoveConsoleVariables();
 

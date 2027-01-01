@@ -32,3 +32,9 @@ Read from the installed engine source unless marked "tested".
 - Module load order follows `LoadingPhase`: `CityCore` (PreDefault) loaded before the other five (Default).
 - `UnrealEditor-Cmd -run=pythonscript -script=<file> -EnablePlugins=PythonScriptPlugin` creates assets without opening the editor, and without adding the Python plugin to the project.
 - `UnrealEditor-Cmd <project> "-ExecCmds=Automation RunTests City.Core; Quit" -unattended -nullrhi` runs tests without a window. The filter matches any part of a test name, so `City.` also matches engine tests containing "Capacity."
+
+**Game and plugin notes (stage 1)**
+- Unreal refuses to build editor modules while any editor window is open, even the start screen without a project. The game target still builds.
+- A tagged console variable change can be undone: `Set(value, priority, tag)`, then `UnsetAllConsoleVariablesWithTag(tag)`.
+- Assets that are named only in a settings file are not followed by the cooker. `DirectoriesToAlwaysCook` in `DefaultGame.ini` includes the tier assets.
+- Windows performance counters (`GPU Process Memory`) give the graphics memory of one process, and include shared memory on integrated graphics.

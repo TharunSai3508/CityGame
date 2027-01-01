@@ -3,6 +3,8 @@
 #include "CityCoreModule.h"
 #include "CityTierAsset.h"
 #include "CityTierSettings.h"
+#include "DeviceProfiles/DeviceProfile.h"
+#include "DeviceProfiles/DeviceProfileManager.h"
 #include "HAL/IConsoleManager.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
@@ -28,6 +30,10 @@ void UCityTierSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 void UCityTierSubsystem::Deinitialize()
 {
 	RemoveConsoleVariables();
+	if (ActiveTier)
+	{
+		UDeviceProfileManager::Get().RestoreDefaultDeviceProfile();
+	}
 	ActiveTier = nullptr;
 	Super::Deinitialize();
 }
@@ -50,10 +56,24 @@ bool UCityTierSubsystem::SetActiveTierIndex(int32 Index)
 
 	RemoveConsoleVariables();
 	ActiveTier = NewTier;
+	ApplyDeviceProfile(*NewTier);
 	ApplyConsoleVariables(*NewTier);
 	UE_LOG(LogCityCore, Log, TEXT("Active tier: %s"), *NewTier->GetName());
 	OnTierChanged.Broadcast(*NewTier);
 	return true;
+}
+
+void UCityTierSubsystem::ApplyDeviceProfile(const UCityTierAsset& Tier) const
+{
+	UDeviceProfileManager& Manager = UDeviceProfileManager::Get();
+	if (UDeviceProfile* Profile = Manager.FindProfile(Tier.DeviceProfile, false))
+	{
+		Manager.SetOverrideDeviceProfile(Profile);
+	}
+	else
+	{
+		UE_LOG(LogCityCore, Warning, TEXT("%s names unknown device profile '%s'."), *Tier.GetName(), *Tier.DeviceProfile);
+	}
 }
 
 void UCityTierSubsystem::ApplyConsoleVariables(const UCityTierAsset& Tier) const

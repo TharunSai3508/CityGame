@@ -54,6 +54,7 @@ def main():
             "max_simulated_citizens": v[4],
             "max_night_lights": v[5],
             "target_fps": v[6],
+            "device_profile": f"City_Tier{index + 1}",
             "console_variables": {key: str(per_tier[index]) for key, per_tier in CVARS.items()},
         }.items():
             asset.set_editor_property(prop, value)

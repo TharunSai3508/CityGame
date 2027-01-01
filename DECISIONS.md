@@ -9,11 +9,12 @@ Probe, 2027-01-01: Intel Iris Xe (integrated), i7-1365U (10 cores, 12 threads), 
 
 | Value | Estimate (spec) | Measured |
 |---|---|---|
-| Frame target | 30 fps | measured at the end of stage 1 |
-| Render scale at 1080p | 60 to 70% | measured at the end of stage 1 |
+| Frame target | 30 fps | 62.8 fps day, 62.9 fps night (stage 1 stand-in, worst 1% about 25 ms) |
+| Render scale at 1080p | 60 to 70% | 65% kept until real content exists |
+| Graphics memory | none given | 405 MB peak (stage 1 stand-in) |
 
-## D2. Existing project settings do not fit Tier 1: change in stage 1
-`DefaultEngine.ini` targets DX12/SM6 with Lumen, hardware ray tracing, virtual shadow maps and Substrate. Stage 1 moves these into device profiles and tier assets, so higher tiers keep them. Nothing has been changed yet.
+## D2. Project settings changed for stage 1: done
+The project keeps DX12/SM6 for the higher tiers, and falls back to DX11 by itself on this laptop. Lumen, shadows, Nanite and ray tracing are switched by the tier assets; texture sizes by `DefaultDeviceProfiles.ini`. `Tools/Package.ps1 -Tier 1` cooks only DX11 shaders. The hardware profile changed from mobile to desktop, bloom and ambient occlusion are on, and path tracing is off.
 
 ## D3. Compiler: Visual Studio 2022 17.14 with MSVC 14.44
 - No Visual Studio or Windows SDK is installed. UnrealBuildTool reports `Win64 - buildable: False`.
@@ -26,6 +27,12 @@ This repository uses the owner's personal identity and GitHub account (TharunSai
 
 ## D5. Project name in code: CityGame
 Neutral, so the public title can change freely. The `.uproject` was renamed on 2027-01-01. Android package: `com.tharunsai.citygame`. The Android file server plugin is disabled in the `.uproject`, because the editor otherwise writes a new security token into `DefaultEngine.ini`, which is public.
+
+## D6. Camera controls: agreed with the owner, 2027-01-01
+Move with WASD, arrow keys or the screen edge. Rotate and tilt with middle mouse drag, or Q and E. Zoom towards the pointer with the wheel. Shift moves faster. Left and right mouse buttons stay free for tools.
+
+## D7. Stage 1 benchmark uses a stand-in city
+The 50,000-citizen city of the spec needs stages 4 to 8. Until then the benchmark flies over plain boxes with the tier's vehicle and pedestrian counts, and the result file says `stand-in`. Tier 1 beat its target by over 40%, but Tier 2 needs Shader Model 6, which this graphics chip does not support, so the tier stays at 1. The spare time is for real buildings, roads and lights. The GPU time it reports equals the whole frame time on DX11, so do not read it as a separate measurement.
 
 ## Open
 - Mass and ZoneGraph are both marked experimental in 5.9. Evaluate at stage 8, as the spec asks.
